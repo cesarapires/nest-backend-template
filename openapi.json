@@ -238,6 +238,53 @@
         ]
       }
     },
+    "/api/v1/health/email": {
+      "post": {
+        "operationId": "EmailHealthController_check_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailHealthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Faça login para continuar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Não foi possível enviar o e-mail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Envia um e-mail de teste para o usuário logado",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/users/me": {
       "get": {
         "operationId": "UsersController_me_v1",
@@ -473,43 +520,23 @@
       }
     },
     "schemas": {
-      "UserResponseDto": {
+      "EmailHealthResponseDto": {
         "type": "object",
         "properties": {
-          "email": {
+          "sentTo": {
             "type": "string"
           },
-          "role": {
-            "enum": [
-              "USER",
-              "ADMIN"
-            ],
+          "deliveredTo": {
             "type": "string"
           },
-          "emailVerifiedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "id": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
+          "provider": {
             "type": "string"
           }
         },
         "required": [
-          "email",
-          "role",
-          "emailVerifiedAt",
-          "id",
-          "createdAt",
-          "updatedAt"
+          "sentTo",
+          "deliveredTo",
+          "provider"
         ]
       },
       "InvalidField": {
@@ -570,6 +597,45 @@
           "status",
           "detail",
           "instance"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "USER",
+              "ADMIN"
+            ],
+            "type": "string"
+          },
+          "emailVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "role",
+          "emailVerifiedAt",
+          "id",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "RegisterDto": {
