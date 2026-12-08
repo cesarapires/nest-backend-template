@@ -245,6 +245,7 @@ export class UsersService {
 | `POST /auth/login` | `email`, `password` | `200` com os tokens; `401` `E-mail ou senha inválidos` |
 | `POST /auth/refresh` | `refreshToken` | `200` com um **novo** par de tokens; `401` `Sessão inválida ou expirada` |
 | `POST /auth/logout` | `refreshToken` | `204`, sempre (não revela se a sessão existia) |
+| `PUT /auth/password` (logado) | `currentPassword`, `newPassword` | `200` com um novo par de tokens; `400` `A senha atual não confere` |
 
 ```json
 {
@@ -268,6 +269,9 @@ export class UsersService {
   tempo de resposta não denunciar quais e-mails estão cadastrados.
 - Cada login abre uma sessão própria (celular e computador ficam independentes); o logout encerra só
   a sessão do token informado. A sessão registra `user_agent` e `ip`.
+- **Troca de senha** (`PasswordController`): confere a senha atual, grava a nova, encerra **todas** as
+  sessões do usuário (outros aparelhos precisam entrar de novo) e devolve uma sessão nova para quem
+  trocou continuar logado.
 - Atrás do proxy do Fly, o `ip` registrado será o do proxy até configurarmos o `trust proxy`.
 
 **Proteção das rotas (passport):**
@@ -353,6 +357,7 @@ npm run migration:revert
 | POST | `/api/v1/auth/login` | Público | ✅ Pronto |
 | POST | `/api/v1/auth/refresh` | Público (usa o refresh token) | ✅ Pronto |
 | POST | `/api/v1/auth/logout` | Público (usa o refresh token) | ✅ Pronto |
+| PUT | `/api/v1/auth/password` | Logado | ✅ Pronto |
 | GET | `/api/v1/users/me` | Logado | ✅ Pronto |
 
 ### Documentação da API (Swagger)
@@ -393,7 +398,7 @@ importar nada.
 - As requisições usam `{{baseUrl}}` (padrão `http://localhost:8080`); um `baseUrl` definido no ambiente
   tem prioridade.
 - **Login automático:** a coleção usa `Bearer {{accessToken}}` em todas as requisições e tem um script
-  (`backend/postman/auto-login.js`) que roda antes de cada uma, exceto as de `/auth/`. Sem token, ou com
+  (`backend/postman/auto-login.js`) que roda antes de cada uma, exceto as de `/auth/` que não exigem login. Sem token, ou com
   ele a menos de 30s de vencer, o script faz login com `{{email}}` e `{{password}}` e usa o token novo.
   - Com um **ambiente** selecionado, o token é guardado no *current value* (não compartilhado) e
     reaproveitado até vencer; sem ambiente, o script faz login a cada requisição.
