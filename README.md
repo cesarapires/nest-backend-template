@@ -62,6 +62,11 @@ têm prioridade sobre o `.env`, então em produção e no CI basta exportá-las.
 | `ACCESS_TOKEN_TTL_SECONDS` | não | `900` | Validade do access token (15 minutos) |
 | `REFRESH_TOKEN_TTL_DAYS` | não | `30` | Validade da sessão, renovada a cada refresh |
 | `CORS_ORIGINS` | não | `http://localhost:3000` | Origens liberadas no CORS, separadas por vírgula |
+| `EMAIL_PROVIDER` | não | `log` | `log` só registra o e-mail no log (desenvolvimento e testes); `resend` envia de verdade |
+| `RESEND_API_KEY` | com `resend` | | Chave da API do Resend |
+| `EMAIL_FROM` | não | `App <onboarding@resend.dev>` | Remetente, com o domínio verificado no Resend |
+| `EMAIL_BRAND_NAME` | não | `App` | Nome mostrado no cabeçalho e no rodapé dos e-mails |
+| `EMAIL_OVERRIDE_TO` | não | | Manda **todos** os e-mails para este endereço, com o destinatário original no assunto. Para homologação; a aplicação não sobe com ele em `APP_ENV=production` |
 
 Não existe `DATABASE_URL`: a conexão é montada a partir das variáveis `POSTGRES_*`, que são as mesmas
 usadas pelo `docker-compose.yml`. Se faltar uma variável obrigatória, a aplicação não sobe e mostra
@@ -331,6 +336,7 @@ npm run migration:revert
 | Método | Rota | Acesso | Situação |
 |---|---|---|---|
 | GET | `/api/v1/health` | Público | ✅ Pronto |
+| POST | `/api/v1/health/email` | Logado | ✅ Pronto |
 | POST | `/api/v1/auth/register` | Público | ✅ Pronto |
 | POST | `/api/v1/auth/login` | Público | ✅ Pronto |
 | POST | `/api/v1/auth/refresh` | Público (usa o refresh token) | ✅ Pronto |
@@ -453,6 +459,37 @@ Para o `npm run dev:https` do frontend, acrescente a origem https dele, por exem
 - 200 com `{ "status": "ok", "info": { "database": { "status": "up" } } }` quando tudo está no ar;
 - 503 em Problem Details quando o banco está fora. A resposta não diz qual dependência falhou, para não
   expor detalhes da infraestrutura.
+
+`POST /api/v1/health/email` envia um e-mail de teste para o **usuário logado** (nunca para um endereço
+vindo da requisição) e responde com `sentTo`, `deliveredTo` (diferente quando há `EMAIL_OVERRIDE_TO`) e
+o provedor. Se o provedor falhar, responde 502 sem expor o motivo, que fica no log.
+
+### E-mails
+
+O `EmailModule` (`src/email/`) separa o conteúdo do envio:
+
+- **Templates** em Handlebars, uma pasta por e-mail em `src/email/templates/<nome>/`, com
+  `subject.hbs`, `preview.hbs` (texto que aparece ao lado do assunto na caixa de entrada), `html.hbs`
+  e `text.hbs`, mais a interface com os dados (`<nome>-data.ts`). O HTML entra no `layout.hbs`, que tem
+  o cabeçalho e o rodapé com o `EMAIL_BRAND_NAME`. Os templates compilam em modo `strict`: faltar um
+  dado usado é erro, não um buraco no e-mail.
+- **Envio** pelo `EmailService.send(para, template, dados)`, tipado: o nome do template precisa estar
+  em `EmailTemplates` e os dados precisam bater com a interface dele.
+- **Provedores** atrás da classe abstrata `EmailSender`: `LogEmailSender` (padrão), `ResendEmailSender`
+  e o `RedirectingEmailSender`, que embrulha o provedor quando há `EMAIL_OVERRIDE_TO`.
+
+Para criar um e-mail novo:
+
+1. crie a pasta em `src/email/templates/<nome>/` com os quatro `.hbs` e o `<nome>-data.ts`;
+2. registre o nome e os dados em `EmailTemplates` (`src/email/templates/email-templates.ts`);
+3. importe o `EmailModule` no módulo que vai enviar e use o `EmailService`.
+
+Use `{{dado}}` no HTML (o Handlebars escapa o conteúdo) e `{{{dado}}}` no texto, no assunto e na
+prévia, que são texto puro: o layout já escapa o assunto e a prévia ao montar o HTML. Os `.hbs` vão
+para o `dist/` pelo `assets` do `nest-cli.json`.
+
+Nos testes, troque o provedor pelo `InMemoryEmailSender` (`test/support/`) com
+`.overrideProvider(EmailSender).useValue(...)` e confira `sent`.
 
 ### Validação das requisições
 
@@ -685,7 +722,8 @@ src/
 │   ├── abstract-entity.ts             # colunas comuns a todas as entidades
 │   ├── data-source.ts                 # data source usado pela CLI de migrations
 │   └── migrations/
-├── health/                            # GET /api/v1/health
+├── email/                             # EmailService, provedores (log, Resend) e templates Handlebars
+├── health/                            # GET /api/v1/health e POST /api/v1/health/email
 ├── http/
 │   ├── abstract-response.dto.ts       # base dos DTOs de resposta (id = public_id)
 │   ├── entity-leak.interceptor.ts     # barra entidades devolvidas sem DTO
@@ -703,7 +741,7 @@ test/
 ├── unit/                              # espelha src/
 ├── e2e/
 ├── setup/                             # ambiente e banco de teste dos e2e
-└── support/                           # utilitários dos testes (ex.: DatabaseCleaner)
+└── support/                           # utilitários dos testes (ex.: DatabaseCleaner, InMemoryEmailSender)
 ```
 
 ## Scripts
