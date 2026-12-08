@@ -12,6 +12,12 @@
           "classValidatorShim": true
         }
       }
+    ],
+    "assets": [
+      {
+        "include": "email/templates/**/*.hbs",
+        "watchAssets": true
+      }
     ]
   }
 }
