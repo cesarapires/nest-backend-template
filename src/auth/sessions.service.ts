@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import type { User } from '@/users/entities/user.entity.js';
 import { AuthConfig } from './auth.config.js';
 import type { IssuedSession } from './types/issued-session.js';
@@ -67,6 +67,10 @@ export class SessionsService {
     if (token && session && session.revokedAt === null && token.matches(session.refreshTokenHash)) {
       await this.sessionsRepository.update({ id: session.id }, { revokedAt: new Date() });
     }
+  }
+
+  public async revokeAllOf(user: User): Promise<void> {
+    await this.sessionsRepository.update({ user: { id: user.id }, revokedAt: IsNull() }, { revokedAt: new Date() });
   }
 
   private findWithUser(publicId: string): Promise<Session | null> {
