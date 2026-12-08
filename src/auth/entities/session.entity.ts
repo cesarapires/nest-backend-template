@@ -1,6 +1,6 @@
 import { Column, Entity, Index, ManyToOne, type Relation } from 'typeorm';
 import { AbstractEntity } from '@/database/abstract-entity.js';
-import { User } from '@/users/user.entity.js';
+import { User } from '@/users/entities/user.entity.js';
 
 @Entity()
 export class Session extends AbstractEntity {

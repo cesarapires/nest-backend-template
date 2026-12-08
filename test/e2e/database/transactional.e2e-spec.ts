@@ -6,7 +6,7 @@ import { DatabaseModule } from '@/database/database.module.js';
 import { TransactionManager } from '@/database/transaction/transaction-manager.js';
 import { Transactional } from '@/database/transaction/transactional.decorator.js';
 import { TypeOrmConfigService } from '@/database/typeorm-config.service.js';
-import { User } from '@/users/user.entity.js';
+import { User } from '@/users/entities/user.entity.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
 class FalhaProposital extends Error {}

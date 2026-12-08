@@ -1,5 +1,5 @@
-import { EmailMessage } from '../email-message.js';
-import { EmailSender } from '../email-sender.js';
+import { EmailMessage } from '@/email/email-message.js';
+import { EmailSender } from '@/email/email-sender.js';
 
 export class RedirectingEmailSender extends EmailSender {
 

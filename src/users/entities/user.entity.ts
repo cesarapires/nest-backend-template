@@ -1,6 +1,6 @@
 import { Column, Entity, Index } from 'typeorm';
 import { AbstractEntity } from '@/database/abstract-entity.js';
-import { UserRole } from './user-role.enum.js';
+import { UserRole } from '@/users/enums/user-role.enum.js';
 
 @Entity({ name: 'users' })
 @Index(['email'], { unique: true, where: 'deleted_at IS NULL' })

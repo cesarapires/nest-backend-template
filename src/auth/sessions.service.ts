@@ -1,12 +1,12 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { User } from '@/users/user.entity.js';
+import type { User } from '@/users/entities/user.entity.js';
 import { AuthConfig } from './auth.config.js';
-import type { IssuedSession } from './issued-session.js';
+import type { IssuedSession } from './types/issued-session.js';
 import { RefreshToken } from './refresh-token.js';
-import { Session } from './session.entity.js';
-import type { SessionContext } from './session-context.js';
+import { Session } from './entities/session.entity.js';
+import type { SessionContext } from './types/session-context.js';
 
 @Injectable()
 export class SessionsService {

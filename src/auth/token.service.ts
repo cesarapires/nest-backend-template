@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { User } from '@/users/user.entity.js';
-import type { AccessTokenPayload } from './access-token-payload.js';
-import type { Session } from './session.entity.js';
+import type { User } from '@/users/entities/user.entity.js';
+import type { AccessTokenPayload } from './types/access-token-payload.js';
+import type { Session } from './entities/session.entity.js';
 
 @Injectable()
 export class TokenService {

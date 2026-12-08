@@ -1,4 +1,4 @@
-import type { UserRole } from '@/users/user-role.enum.js';
+import type { UserRole } from '@/users/enums/user-role.enum.js';
 
 export interface AccessTokenPayload {
   sub: string;

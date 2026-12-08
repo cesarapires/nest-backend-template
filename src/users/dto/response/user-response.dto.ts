@@ -1,6 +1,6 @@
 import { AbstractResponseDto } from '@/http/abstract-response.dto.js';
-import type { User } from '../user.entity.js';
-import type { UserRole } from '../user-role.enum.js';
+import type { User } from '@/users/entities/user.entity.js';
+import type { UserRole } from '@/users/enums/user-role.enum.js';
 
 export class UserResponseDto extends AbstractResponseDto {
 

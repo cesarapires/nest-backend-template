@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import Handlebars from 'handlebars';
-import { EmailConfig } from '../email.config.js';
+import { EmailConfig } from '@/email/email.config.js';
 import type { EmailTemplateName } from './email-template-name.js';
 import type { EmailTemplates } from './email-templates.js';
 import { RenderedEmail } from './rendered-email.js';

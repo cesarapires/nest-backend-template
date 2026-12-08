@@ -1,7 +1,7 @@
 import { DataSource, type Repository } from 'typeorm';
 import { TypeOrmConfigService } from '@/database/typeorm-config.service.js';
-import { UserRole } from '@/users/user-role.enum.js';
-import { User } from '@/users/user.entity.js';
+import { UserRole } from '@/users/enums/user-role.enum.js';
+import { User } from '@/users/entities/user.entity.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
 describe('User (e2e)', () => {

@@ -1,5 +1,5 @@
-import { AuthConfig } from '../auth.config.js';
-import type { IssuedSession } from '../issued-session.js';
+import { AuthConfig } from '@/auth/auth.config.js';
+import type { IssuedSession } from '@/auth/types/issued-session.js';
 
 export class TokensResponseDto {
 

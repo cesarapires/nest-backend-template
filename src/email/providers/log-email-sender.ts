@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
-import type { EmailMessage } from '../email-message.js';
-import { EmailSender } from '../email-sender.js';
+import type { EmailMessage } from '@/email/email-message.js';
+import { EmailSender } from '@/email/email-sender.js';
 
 export class LogEmailSender extends EmailSender {
 

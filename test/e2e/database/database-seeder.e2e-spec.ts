@@ -8,7 +8,7 @@ import { HttpConfig } from '@/config/http.config.js';
 import { SwaggerConfig } from '@/config/swagger.config.js';
 import { DatabaseSeeder } from '@/database/seed/database-seeder.js';
 import { DevelopmentUsers } from '@/database/seed/development-users.js';
-import { UserRole } from '@/users/user-role.enum.js';
+import { UserRole } from '@/users/enums/user-role.enum.js';
 import { UsersService } from '@/users/users.service.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
@@ -65,17 +65,17 @@ describe('Seed e exemplos da documentação (e2e)', () => {
     await expect(DatabaseSeeder.run()).resolves.toEqual([]);
   });
 
-  it('deve fazer login com o exemplo do LoginDto depois do seed', async () => {
+  it('deve fazer login com o exemplo do LoginRequestDto depois do seed', async () => {
     await DatabaseSeeder.run();
-    const { LoginDto } = await schemas();
+    const { LoginRequestDto } = await schemas();
 
-    await request(app.getHttpServer()).post('/api/v1/auth/login').send(exemplos(LoginDto)).expect(200);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send(exemplos(LoginRequestDto)).expect(200);
   });
 
-  it('deve cadastrar com o exemplo do RegisterDto mesmo depois do seed', async () => {
+  it('deve cadastrar com o exemplo do RegisterRequestDto mesmo depois do seed', async () => {
     await DatabaseSeeder.run();
-    const { RegisterDto } = await schemas();
+    const { RegisterRequestDto } = await schemas();
 
-    await request(app.getHttpServer()).post('/api/v1/auth/register').send(exemplos(RegisterDto)).expect(201);
+    await request(app.getHttpServer()).post('/api/v1/auth/register').send(exemplos(RegisterRequestDto)).expect(201);
   });
 });

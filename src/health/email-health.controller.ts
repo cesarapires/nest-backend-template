@@ -4,7 +4,7 @@ import { CurrentUser } from '@/auth/decorators/current-user.decorator.js';
 import { EmailConfig } from '@/email/email.config.js';
 import { EmailDeliveryError } from '@/email/errors/email-delivery.error.js';
 import { EmailService } from '@/email/email.service.js';
-import type { User } from '@/users/user.entity.js';
+import type { User } from '@/users/entities/user.entity.js';
 import { EmailHealthCheckDocs } from './docs/email-health-check.docs.js';
 import { EmailHealthResponseDto } from './dto/response/email-health-response.dto.js';
 

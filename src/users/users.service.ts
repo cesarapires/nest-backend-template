@@ -1,9 +1,9 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { CreateUserData } from './create-user.data.js';
-import { UserRole } from './user-role.enum.js';
-import { User } from './user.entity.js';
+import type { CreateUserData } from './types/create-user.data.js';
+import { UserRole } from './enums/user-role.enum.js';
+import { User } from './entities/user.entity.js';
 
 @Injectable()
 export class UsersService {

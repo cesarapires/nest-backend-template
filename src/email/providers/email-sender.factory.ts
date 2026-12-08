@@ -1,7 +1,7 @@
 import { Resend } from 'resend';
-import { EmailConfig } from '../email.config.js';
-import { EmailProvider } from '../enums/email-provider.enum.js';
-import type { EmailSender } from '../email-sender.js';
+import { EmailConfig } from '@/email/email.config.js';
+import { EmailProvider } from '@/email/enums/email-provider.enum.js';
+import type { EmailSender } from '@/email/email-sender.js';
 import { LogEmailSender } from './log-email-sender.js';
 import { RedirectingEmailSender } from './redirecting-email-sender.js';
 import { ResendEmailSender } from './resend-email-sender.js';

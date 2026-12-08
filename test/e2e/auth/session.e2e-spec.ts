@@ -4,9 +4,9 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module.js';
-import { Session } from '@/auth/session.entity.js';
+import { Session } from '@/auth/entities/session.entity.js';
 import { HttpConfig } from '@/config/http.config.js';
-import { User } from '@/users/user.entity.js';
+import { User } from '@/users/entities/user.entity.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
 describe('Login, refresh e logout (e2e)', () => {

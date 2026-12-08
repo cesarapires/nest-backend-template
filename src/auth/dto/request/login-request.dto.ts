@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { DevelopmentUsers } from '@/database/seed/development-users.js';
 import { NormalizeEmail } from '@/validation/normalize-email.decorator.js';
 
-export class LoginDto {
+export class LoginRequestDto {
 
   @ApiProperty({ example: DevelopmentUsers.USER_EMAIL })
   @NormalizeEmail()

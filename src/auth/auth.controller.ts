@@ -10,13 +10,13 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProblemDetails } from '@/http/problem-details.js';
-import { UserResponseDto } from '@/users/dto/user-response.dto.js';
+import { UserResponseDto } from '@/users/dto/response/user-response.dto.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './decorators/public.decorator.js';
-import { LoginDto } from './dto/login.dto.js';
-import { RefreshTokenDto } from './dto/refresh-token.dto.js';
-import { RegisterDto } from './dto/register.dto.js';
-import { TokensResponseDto } from './dto/tokens-response.dto.js';
+import { LoginRequestDto } from './dto/request/login-request.dto.js';
+import { RefreshTokenRequestDto } from './dto/request/refresh-token-request.dto.js';
+import { RegisterRequestDto } from './dto/request/register-request.dto.js';
+import { TokensResponseDto } from './dto/response/tokens-response.dto.js';
 
 @Public()
 @ApiTags('auth')
@@ -30,7 +30,7 @@ export class AuthController {
   @ApiCreatedResponse({ type: UserResponseDto })
   @ApiBadRequestResponse({ type: ProblemDetails, description: 'Dados inválidos' })
   @ApiConflictResponse({ type: ProblemDetails, description: 'E-mail já cadastrado' })
-  public async register(@Body() registerDto: RegisterDto): Promise<UserResponseDto> {
+  public async register(@Body() registerDto: RegisterRequestDto): Promise<UserResponseDto> {
     return new UserResponseDto(await this.authService.register(registerDto));
   }
 
@@ -40,7 +40,7 @@ export class AuthController {
   @ApiOkResponse({ type: TokensResponseDto })
   @ApiBadRequestResponse({ type: ProblemDetails, description: 'Dados inválidos' })
   @ApiUnauthorizedResponse({ type: ProblemDetails, description: 'E-mail ou senha inválidos' })
-  public login(@Body() loginDto: LoginDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string): Promise<TokensResponseDto> {
+  public login(@Body() loginDto: LoginRequestDto, @Ip() ip: string, @Headers('user-agent') userAgent?: string): Promise<TokensResponseDto> {
     return this.authService.login(loginDto, { ip, userAgent });
   }
 
@@ -49,7 +49,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Troca o refresh token por um novo par de tokens' })
   @ApiOkResponse({ type: TokensResponseDto })
   @ApiUnauthorizedResponse({ type: ProblemDetails, description: 'Sessão inválida ou expirada' })
-  public refresh(@Body() refreshTokenDto: RefreshTokenDto): Promise<TokensResponseDto> {
+  public refresh(@Body() refreshTokenDto: RefreshTokenRequestDto): Promise<TokensResponseDto> {
     return this.authService.refresh(refreshTokenDto.refreshToken);
   }
 
@@ -57,7 +57,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Encerra a sessão do refresh token informado' })
   @ApiNoContentResponse({ description: 'Sessão encerrada (ou já inexistente)' })
-  public logout(@Body() refreshTokenDto: RefreshTokenDto): Promise<void> {
+  public logout(@Body() refreshTokenDto: RefreshTokenRequestDto): Promise<void> {
     return this.authService.logout(refreshTokenDto.refreshToken);
   }
 }

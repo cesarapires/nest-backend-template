@@ -1,7 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
 import { ApiBadGatewayResponse, ApiBearerAuth, ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ProblemDetails } from '@/http/problem-details.js';
-import { EmailHealthResponseDto } from '../dto/response/email-health-response.dto.js';
+import { EmailHealthResponseDto } from '@/health/dto/response/email-health-response.dto.js';
 
 export function EmailHealthCheckDocs(): MethodDecorator {
   return applyDecorators(

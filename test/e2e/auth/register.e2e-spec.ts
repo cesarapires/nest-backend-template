@@ -5,7 +5,7 @@ import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module.js';
 import { HttpConfig } from '@/config/http.config.js';
-import { User } from '@/users/user.entity.js';
+import { User } from '@/users/entities/user.entity.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
 describe('POST /api/v1/auth/register (e2e)', () => {

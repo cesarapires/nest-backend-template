@@ -1,4 +1,4 @@
-($openapi[0].components.schemas.LoginDto.properties) as $login
+($openapi[0].components.schemas.LoginRequestDto.properties) as $login
 | walk(if type == "object" and has("request") then del(.request.auth) else . end)
 | {
     collection: (

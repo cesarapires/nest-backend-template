@@ -10,7 +10,7 @@ import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { PasswordHasher } from './password-hasher.js';
-import { Session } from './session.entity.js';
+import { Session } from './entities/session.entity.js';
 import { SessionsService } from './sessions.service.js';
 import { TokenService } from './token.service.js';
 

@@ -8,7 +8,7 @@ import { AppModule } from '@/app.module.js';
 import { HttpConfig } from '@/config/http.config.js';
 import { DatabaseSeeder } from '@/database/seed/database-seeder.js';
 import { DevelopmentUsers } from '@/database/seed/development-users.js';
-import { User } from '@/users/user.entity.js';
+import { User } from '@/users/entities/user.entity.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 
 describe('GET /api/v1/users/me (e2e)', () => {

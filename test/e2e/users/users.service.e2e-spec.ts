@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { DataSource, Repository } from 'typeorm';
 import { AppModule } from '@/app.module.js';
 import { DatabaseError } from '@/database/database-error.js';
-import { UserRole } from '@/users/user-role.enum.js';
-import { User } from '@/users/user.entity.js';
+import { UserRole } from '@/users/enums/user-role.enum.js';
+import { User } from '@/users/entities/user.entity.js';
 import { UsersService } from '@/users/users.service.js';
 import { DatabaseCleaner } from '../../support/database-cleaner.js';
 

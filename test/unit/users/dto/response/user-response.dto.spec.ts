@@ -1,6 +1,6 @@
-import { UserResponseDto } from '@/users/dto/user-response.dto.js';
-import { UserRole } from '@/users/user-role.enum.js';
-import { User } from '@/users/user.entity.js';
+import { UserResponseDto } from '@/users/dto/response/user-response.dto.js';
+import { UserRole } from '@/users/enums/user-role.enum.js';
+import { User } from '@/users/entities/user.entity.js';
 
 describe('UserResponseDto', () => {
   const criadoEm = new Date('2026-10-05T12:00:00Z');

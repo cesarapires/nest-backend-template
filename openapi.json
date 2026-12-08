@@ -331,7 +331,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
+                "$ref": "#/components/schemas/RegisterRequestDto"
               }
             }
           }
@@ -392,7 +392,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginDto"
+                "$ref": "#/components/schemas/LoginRequestDto"
               }
             }
           }
@@ -444,7 +444,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenDto"
+                "$ref": "#/components/schemas/RefreshTokenRequestDto"
               }
             }
           }
@@ -486,7 +486,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenDto"
+                "$ref": "#/components/schemas/RefreshTokenRequestDto"
               }
             }
           }
@@ -638,7 +638,7 @@
           "updatedAt"
         ]
       },
-      "RegisterDto": {
+      "RegisterRequestDto": {
         "type": "object",
         "properties": {
           "email": {
@@ -659,7 +659,7 @@
           "password"
         ]
       },
-      "LoginDto": {
+      "LoginRequestDto": {
         "type": "object",
         "properties": {
           "email": {
@@ -711,7 +711,7 @@
           "refreshTokenExpiresAt"
         ]
       },
-      "RefreshTokenDto": {
+      "RefreshTokenRequestDto": {
         "type": "object",
         "properties": {
           "refreshToken": {

@@ -1,7 +1,7 @@
 import type { Resend } from 'resend';
-import { EmailDeliveryError } from '../errors/email-delivery.error.js';
-import type { EmailMessage } from '../email-message.js';
-import { EmailSender } from '../email-sender.js';
+import { EmailDeliveryError } from '@/email/errors/email-delivery.error.js';
+import type { EmailMessage } from '@/email/email-message.js';
+import { EmailSender } from '@/email/email-sender.js';
 
 export class ResendEmailSender extends EmailSender {
 
