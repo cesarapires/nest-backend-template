@@ -105,7 +105,7 @@ Cria no banco local, se ainda não existirem (pode rodar quantas vezes quiser):
 - Usa os próprios services da aplicação (hash da senha, regras de e-mail).
 - Recusa rodar com `APP_ENV=production`.
 - Os dados ficam em `DevelopmentUsers` (`src/database/seed/development-users.ts`), que também alimenta o
-  exemplo do `LoginDto`: o login do Swagger e do Postman já vem preenchido com o usuário do seed.
+  exemplo do `LoginRequestDto`: o login do Swagger e do Postman já vem preenchido com o usuário do seed.
 
 ### Convenções do banco
 
@@ -186,7 +186,7 @@ export class Inscricao extends AbstractEntity {
     Registros apagados (soft delete) não são encontrados.
   - O service recebe a senha já com hash (`CreateUserData`): gerar e conferir o hash é responsabilidade
     da autenticação.
-- **`UserResponseDto`** (`src/users/dto/`): não expõe `passwordHash`, `lastLoginAt`, `version` nem o id
+- **`UserResponseDto`** (`src/users/dto/response/`): não expõe `passwordHash`, `lastLoginAt`, `version` nem o id
   interno.
 - Para dados além da conta (perfil, endereço...), crie uma entidade própria ligada 1:1 ao `User` e grave
   as duas no mesmo método `@Transactional()`: assim a conta fica separada dos dados pessoais, o que
@@ -229,7 +229,7 @@ export class UsersService {
 
 - **`POST /api/v1/auth/register`** (`AuthController`) cadastra um usuário com papel `USER`. Responde
   `201` com o `UserResponseDto`, `400` com os campos inválidos e `409` para e-mail já cadastrado.
-- O corpo é o `RegisterDto`: `email` e `password` (8 a 128 caracteres). Não existe campo `role`:
+- O corpo é o `RegisterRequestDto`: `email` e `password` (8 a 128 caracteres). Não existe campo `role`:
   enviá-lo resulta em `400`, então ninguém se cadastra como admin.
 - A senha é guardada com **argon2id** pelo `PasswordHasher` (`@node-rs/argon2`, com binários prontos
   inclusive para o Alpine do Docker), nos parâmetros recomendados pelo OWASP (19 MiB, 2 iterações).
@@ -385,7 +385,7 @@ importar nada.
   ele a menos de 30s de vencer, o script faz login com `{{email}}` e `{{password}}` e usa o token novo.
   - Com um **ambiente** selecionado, o token é guardado no *current value* (não compartilhado) e
     reaproveitado até vencer; sem ambiente, o script faz login a cada requisição.
-  - `email` e `password` vêm por padrão com o usuário do seed (lidos dos exemplos do `LoginDto` no
+  - `email` e `password` vêm por padrão com o usuário do seed (lidos dos exemplos do `LoginRequestDto` no
     `openapi.json`). Para testar como admin, defina no ambiente `email = admin@app.local`.
   - As requisições não têm autenticação própria (o conversor colocaria `{{bearerToken}}` nas rotas
     protegidas); todas herdam o `Bearer {{accessToken}}` da coleção.
@@ -412,7 +412,7 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'Autentica com e-mail e senha' })
   @ApiUnauthorizedResponse({ type: ProblemDetails })
-  login(@Body() body: LoginDto): Promise<TokensResponseDto> { ... }
+  login(@Body() body: LoginRequestDto): Promise<TokensResponseDto> { ... }
 }
 ```
 
@@ -669,6 +669,21 @@ npm run typecheck     # checagem de tipos de src/ e test/ (o Vitest não confere
   await maintenance.destroy();
   ```
 - **Sem comentários** no código: prefira nomes que se expliquem.
+- **Um tipo por arquivo**: cada `class`, `interface`, `type` ou `enum` fica no seu próprio arquivo, com o
+  nome do arquivo igual ao do tipo (`EmailMessage` → `email-message.ts`), inclusive tipos internos usados
+  só por uma classe. Exceção: classes de apoio declaradas dentro de um arquivo de teste.
+- **Raiz do módulo só com as peças principais** (module, controller, service, config); o resto vai para
+  subpastas pelo papel:
+
+  | Pasta | O que vai nela |
+  |---|---|
+  | `entities/` | entidades do TypeORM e classes embutidas nelas |
+  | `enums/` | enums |
+  | `types/` | interfaces e tipos de dados (ex.: `CreateUserData`, `SessionContext`) |
+  | `dto/request/` | DTOs de entrada: `<nome>-request.dto.ts`, classe `<Nome>RequestDto` |
+  | `dto/response/` | DTOs de saída: `<nome>-response.dto.ts`, classe `<Nome>ResponseDto` |
+  | `docs/` | decorators do Swagger de cada rota (`<rota>.docs.ts`) |
+  | `decorators/`, `guards/`, `errors/` | o que o nome diz |
 - **Visibilidade sempre explícita** nos membros de classe: `public`, `private` ou `protected`, inclusive
   em métodos e propriedades públicas (`public me()`, `public readonly id`); o construtor fica sem
   `public`. Garantido pela regra `@typescript-eslint/explicit-member-accessibility`, que aponta o erro
