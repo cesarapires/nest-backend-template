@@ -477,6 +477,143 @@
         ]
       }
     },
+    "/api/v1/auth/password-resets": {
+      "post": {
+        "description": "Responde 204 mesmo quando o e-mail não é de ninguém, para não revelar quem tem conta. O link vale por PASSWORD_RESET_TTL_MINUTES (padrão 60) e um novo pedido invalida os anteriores.",
+        "operationId": "AuthController_requestPasswordReset_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestPasswordResetRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Pedido recebido"
+          },
+          "400": {
+            "description": "E-mail inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Envia o link para criar uma nova senha",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-resets/{token}": {
+      "get": {
+        "operationId": "AuthController_getPasswordReset_v1",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Link inválido, expirado ou já usado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confere o link de nova senha e diz de quem é a conta",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-resets/{token}/confirm": {
+      "post": {
+        "description": "Encerra as outras sessões do usuário e abre uma nova. O link só vale uma vez.",
+        "operationId": "AuthController_confirmPasswordReset_v1",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordResetRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Senha fora das regras ou link inválido, expirado ou já usado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grava a nova senha e já entra",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "operationId": "AuthController_logout_v1",
@@ -789,6 +926,46 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "RequestPasswordResetRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "example": "user@app.local"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "PasswordResetResponseDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@app.local"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ConfirmPasswordResetRequestDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "example": "outra-senha-forte-456"
+          }
+        },
+        "required": [
+          "password"
         ]
       },
       "ChangePasswordRequestDto": {
