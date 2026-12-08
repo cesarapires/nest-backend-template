@@ -401,8 +401,19 @@ A documentação fica desligada quando `APP_ENV=production` (como no `Dockerfile
 da API. Em homologação (`APP_ENV=homolog`) ela continua no ar.
 
 O plugin do Swagger no `nest-cli.json` (`esmCompatible` + `classValidatorShim`) documenta os DTOs
-(`*.dto.ts`) a partir dos tipos e das validações do `class-validator`, sem decorators extras. Nos
-controllers, use:
+(`*.dto.ts`) a partir dos tipos e das validações do `class-validator`, sem decorators extras. A
+documentação de cada rota fica num decorator próprio, em `docs/<rota>.docs.ts`, para o controller
+mostrar só a rota:
+
+```ts
+export function LoginDocs(): MethodDecorator {
+  return applyDecorators(
+    ApiOperation({ summary: 'Autentica com e-mail e senha e abre uma sessão' }),
+    ApiOkResponse({ type: TokensResponseDto }),
+    ApiUnauthorizedResponse({ type: ProblemDetails, description: 'E-mail ou senha inválidos' }),
+  );
+}
+```
 
 ```ts
 @ApiTags('auth')
@@ -410,9 +421,8 @@ controllers, use:
 export class AuthController {
 
   @Post('login')
-  @ApiOperation({ summary: 'Autentica com e-mail e senha' })
-  @ApiUnauthorizedResponse({ type: ProblemDetails })
-  login(@Body() body: LoginRequestDto): Promise<TokensResponseDto> { ... }
+  @LoginDocs()
+  public login(@Body() body: LoginRequestDto): Promise<TokensResponseDto> { ... }
 }
 ```
 
