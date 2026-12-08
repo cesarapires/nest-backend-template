@@ -24,6 +24,10 @@ export class UsersService {
     await this.usersRepository.update({ id: user.id }, { lastLoginAt: new Date() });
   }
 
+  public async updatePassword(user: User, passwordHash: string): Promise<void> {
+    await this.usersRepository.update({ id: user.id }, { passwordHash });
+  }
+
   public findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOneBy({ email: UsersService.normalizeEmail(email) });
   }
