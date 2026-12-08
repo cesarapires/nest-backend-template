@@ -1,16 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { PasswordHasher } from '@/auth/password-hasher.js';
+import { AppEnvironmentConfig } from '@/config/app-environment.config.js';
 import { UsersService } from '@/users/users.service.js';
-import { EnvUtils } from '@/utils/env.utils.js';
 import { DevelopmentUsers } from './development-users.js';
 import { SeedModule } from './seed.module.js';
 
 export class DatabaseSeeder {
 
-  private static readonly PRODUCTION = 'production';
-
   public static async run(): Promise<string[]> {
-    if (EnvUtils.getOptional('NODE_ENV', 'development') === DatabaseSeeder.PRODUCTION) {
+    if (AppEnvironmentConfig.isProduction()) {
       throw new Error('O seed cria usuários de desenvolvimento e não roda em produção');
     }
 

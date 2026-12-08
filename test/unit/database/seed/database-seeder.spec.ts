@@ -5,7 +5,7 @@ describe('DatabaseSeeder', () => {
   });
 
   it('não deve rodar em produção', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('APP_ENV', 'production');
     vi.stubEnv('POSTGRES_HOST', 'localhost');
     vi.stubEnv('POSTGRES_PORT', '5432');
     vi.stubEnv('POSTGRES_USER', 'x');

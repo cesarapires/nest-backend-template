@@ -54,6 +54,7 @@ têm prioridade sobre o `.env`, então em produção e no CI basta exportá-las.
 | `POSTGRES_USER` | sim | | Usuário do banco |
 | `POSTGRES_PASSWORD` | sim | | Senha do banco |
 | `POSTGRES_DB` | sim | | Nome do banco |
+| `APP_ENV` | não | `development` | Ambiente: `development`, `homolog` ou `production`. Em `production` o Swagger sai do ar e o seed não roda; é independente do `NODE_ENV` (que fica `production` em toda imagem Docker) |
 | `PORT` | não | `8080` | Porta HTTP da API (a mesma no desenvolvimento local, no Docker e no Fly) |
 | `LOG_LEVEL` | não | `info` | Nível mínimo de log (`debug`, `info`, `warn`, `error`) |
 | `LOG_PRETTY` | não | `false` | `true` para logs coloridos no terminal; em produção, deixar `false` |
@@ -97,7 +98,7 @@ Cria no banco local, se ainda não existirem (pode rodar quantas vezes quiser):
 | `admin@app.local` | `senha-de-dev` | `ADMIN` |
 
 - Usa os próprios services da aplicação (hash da senha, regras de e-mail).
-- Recusa rodar com `NODE_ENV=production`.
+- Recusa rodar com `APP_ENV=production`.
 - Os dados ficam em `DevelopmentUsers` (`src/database/seed/development-users.ts`), que também alimenta o
   exemplo do `LoginDto`: o login do Swagger e do Postman já vem preenchido com o usuário do seed.
 
@@ -390,8 +391,8 @@ importar nada.
 - O exportador e os testes dependem dos exemplos dos DTOs de entrada: o teste do seed usa os exemplos da
   documentação como corpo real de login e cadastro, garantindo que continuam válidos.
 
-A documentação fica desligada quando `NODE_ENV=production` (como no `Dockerfile`), para não expor o mapa
-da API.
+A documentação fica desligada quando `APP_ENV=production` (como no `Dockerfile`), para não expor o mapa
+da API. Em homologação (`APP_ENV=homolog`) ela continua no ar.
 
 O plugin do Swagger no `nest-cli.json` (`esmCompatible` + `classValidatorShim`) documenta os DTOs
 (`*.dto.ts`) a partir dos tipos e das validações do `class-validator`, sem decorators extras. Nos
@@ -541,7 +542,7 @@ private readonly logger = new Logger(MeuService.name);
 
 O `Dockerfile` gera a imagem de produção em dois estágios: o primeiro instala tudo e compila; o final
 leva só o `dist/`, as dependências de produção e o `package.json` (necessário para o ESM). A imagem
-roda como usuário `node` (não root), em `NODE_ENV=production`, na porta `8080`, a mesma do
+roda como usuário `node` (não root), em `NODE_ENV=production` e `APP_ENV=production`, na porta `8080`, a mesma do
 desenvolvimento local e a padrão do Fly. O `.dockerignore`
 mantém fora da imagem o `.env`, os testes, o código-fonte e o `node_modules` local.
 
@@ -675,6 +676,7 @@ src/
 ├── auth/                              # cadastro, login, sessões e tokens
 ├── config/
 │   ├── load-env.ts                    # carrega o .env antes de tudo
+│   ├── app-environment.config.ts      # APP_ENV: development, homolog ou production
 │   ├── swagger.config.ts              # documentação em /api/docs (fora de produção)
 │   └── http.config.ts                 # prefixo, versão, CORS, validação, interceptor e filtro de erros
 ├── database/
@@ -690,11 +692,11 @@ src/
 │   ├── problem-details.filter.ts      # converte qualquer erro em Problem Details
 │   ├── problem-details.ts             # formato da resposta de erro
 │   └── invalid-fields.exception.ts    # erro 400 com a lista de campos inválidos
-├── logger/logger.config.ts
-├── openapi/export-openapi.ts           # gera o openapi.json versionado            # pino: formato, request id e dados ocultos
+├── logger/logger.config.ts            # pino: formato, request id e dados ocultos
+├── openapi/export-openapi.ts          # gera o openapi.json versionado
 ├── users/                             # User, UsersService, controller e DTOs
-├── utils/env.utils.ts
-├── validation/                        # validadores do class-validator (ex.: @IsCpf)                 # leitura de variáveis de ambiente
+├── utils/env.utils.ts                 # leitura de variáveis de ambiente
+├── validation/                        # validadores do class-validator (ex.: @IsCpf)
 ├── app.module.ts
 └── main.ts
 test/

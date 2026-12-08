@@ -9,8 +9,8 @@ describe('SwaggerConfig', () => {
     vi.restoreAllMocks();
   });
 
-  async function carregarCom(nodeEnv: string | undefined) {
-    vi.stubEnv('NODE_ENV', nodeEnv);
+  async function carregarCom(appEnv: string | undefined) {
+    vi.stubEnv('APP_ENV', appEnv);
     vi.resetModules();
     const { SwaggerConfig } = await import('@/config/swagger.config.js');
     return { SwaggerConfig, setup: vi.spyOn(SwaggerConfig, 'setup').mockImplementation(() => undefined) };
@@ -24,8 +24,16 @@ describe('SwaggerConfig', () => {
     expect(setup).toHaveBeenCalledWith(app);
   });
 
-  it('deve publicar a documentação quando NODE_ENV não está definido', async () => {
+  it('deve publicar a documentação quando APP_ENV não está definido', async () => {
     const { SwaggerConfig, setup } = await carregarCom(undefined);
+
+    SwaggerConfig.apply(app);
+
+    expect(setup).toHaveBeenCalledWith(app);
+  });
+
+  it('deve publicar a documentação em homologação', async () => {
+    const { SwaggerConfig, setup } = await carregarCom('homolog');
 
     SwaggerConfig.apply(app);
 

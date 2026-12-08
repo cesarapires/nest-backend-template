@@ -1,11 +1,11 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ProblemDetails } from '@/http/problem-details.js';
-import { EnvUtils } from '@/utils/env.utils.js';
+import { AppEnvironmentConfig } from './app-environment.config.js';
 
 export class SwaggerConfig {
 
-  private static readonly ENABLED = EnvUtils.getOptional('NODE_ENV', 'development') !== 'production';
+  private static readonly ENABLED = !AppEnvironmentConfig.isProduction();
 
   private static readonly PATH = 'api/docs';
 
