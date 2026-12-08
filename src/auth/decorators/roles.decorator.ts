@@ -1,0 +1,8 @@
+import { SetMetadata } from '@nestjs/common';
+import type { UserRole } from '@/users/enums/user-role.enum.js';
+
+export const ROLES_KEY = 'auth:roles';
+
+export function Roles(...roles: UserRole[]): ClassDecorator & MethodDecorator {
+  return SetMetadata(ROLES_KEY, roles);
+}
