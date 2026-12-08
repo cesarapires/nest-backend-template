@@ -294,7 +294,19 @@ export class UsersService {
 - O passport guarda as estratégias num registro global: uma segunda instância da aplicação com o
   `AuthModule` no mesmo processo substituiria a estratégia da primeira. Por isso o seed usa um
   `SeedModule` enxuto, sem autenticação. Scripts que precisarem subir a aplicação devem fazer o mesmo.
-- `@Roles()` entra com a primeira rota exclusiva de admin.
+- **Rotas por papel** recebem `@Roles(...)` (na classe ou no método). O `RolesGuard`, global e
+  executado depois do login, responde `403` (`Você não tem permissão para acessar este recurso`) quando
+  o papel do usuário não está na lista. Sem `@Roles`, a rota vale para qualquer usuário logado.
+
+  ```ts
+  @Get()
+  @Roles(UserRole.ADMIN)
+  public list(): Promise<UserResponseDto[]> { ... }
+  ```
+
+- **Login opcional** com `@OptionalAuth()`: sem o cabeçalho `Authorization` a rota abre normalmente
+  (`@CurrentUser()` vem vazio); com o cabeçalho, o token é conferido e um token inválido dá `401`. Serve
+  para rotas públicas que mudam quando há alguém logado (ex.: uma compra que pode ser feita sem conta).
 
 ## Migrations
 
