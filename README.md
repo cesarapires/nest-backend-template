@@ -61,6 +61,8 @@ têm prioridade sobre o `.env`, então em produção e no CI basta exportá-las.
 | `JWT_SECRET` | sim | | Segredo que assina o access token (JWT). Mínimo de 32 caracteres; gere com `openssl rand -base64 48` |
 | `ACCESS_TOKEN_TTL_SECONDS` | não | `900` | Validade do access token (15 minutos) |
 | `REFRESH_TOKEN_TTL_DAYS` | não | `30` | Validade da sessão, renovada a cada refresh |
+| `PASSWORD_RESET_TTL_MINUTES` | não | `60` | Validade do link de "Esqueci minha senha" |
+| `PASSWORD_RESET_URL` | não | `http://localhost:3000/nova-senha` | Página do front que recebe o `?token=` do link de nova senha |
 | `CORS_ORIGINS` | não | `http://localhost:3000` | Origens liberadas no CORS, separadas por vírgula |
 | `EMAIL_PROVIDER` | não | `log` | `log` só registra o e-mail no log (desenvolvimento e testes); `resend` envia de verdade |
 | `RESEND_API_KEY` | com `resend` | | Chave da API do Resend |
@@ -274,6 +276,24 @@ export class UsersService {
   trocou continuar logado.
 - Atrás do proxy do Fly, o `ip` registrado será o do proxy até configurarmos o `trust proxy`.
 
+**Esqueci minha senha** (`PasswordResetsService`):
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `POST /auth/password-resets` | `email` | `204`, sempre; envia o e-mail `password-reset` se a conta existir |
+| `GET /auth/password-resets/:token` | | `200` com o `email` da conta, para a tela de nova senha mostrar |
+| `POST /auth/password-resets/:token/confirm` | `password` | `200` com os tokens (já entra); `400` para link inválido |
+
+- O link é `PASSWORD_RESET_URL?token=<token>`: o front lê o token, confere com o `GET` e envia a nova
+  senha no `confirm`.
+- O token é aleatório (32 bytes) e a tabela `password_reset` guarda só o hash SHA-256 dele.
+- O link vale por `PASSWORD_RESET_TTL_MINUTES` e **uma vez só**: um pedido novo invalida os anteriores,
+  e o `confirm` marca o uso com um `UPDATE` condicional, então dois envios simultâneos não trocam a
+  senha duas vezes.
+- Link inválido, vencido ou já usado responde `400` com a mesma mensagem:
+  `Este link não vale mais. Peça um novo em "Esqueci minha senha".`
+- Ao confirmar, todas as sessões do usuário são encerradas e uma nova é aberta.
+
 **Proteção das rotas (passport):**
 
 - **Toda rota exige login por padrão.** O `JwtAuthGuard` (global, registrado no `AuthModule`) usa o
@@ -358,6 +378,9 @@ npm run migration:revert
 | POST | `/api/v1/auth/refresh` | Público (usa o refresh token) | ✅ Pronto |
 | POST | `/api/v1/auth/logout` | Público (usa o refresh token) | ✅ Pronto |
 | PUT | `/api/v1/auth/password` | Logado | ✅ Pronto |
+| POST | `/api/v1/auth/password-resets` | Público | ✅ Pronto |
+| GET | `/api/v1/auth/password-resets/:token` | Público (usa o link) | ✅ Pronto |
+| POST | `/api/v1/auth/password-resets/:token/confirm` | Público (usa o link) | ✅ Pronto |
 | GET | `/api/v1/users/me` | Logado | ✅ Pronto |
 
 ### Documentação da API (Swagger)
@@ -510,6 +533,8 @@ Para criar um e-mail novo:
 1. crie a pasta em `src/email/templates/<nome>/` com os quatro `.hbs` e o `<nome>-data.ts`;
 2. registre o nome e os dados em `EmailTemplates` (`src/email/templates/email-templates.ts`);
 3. importe o `EmailModule` no módulo que vai enviar e use o `EmailService`.
+
+Exemplo completo: o `password-reset`, enviado pelo `PasswordResetsService`.
 
 Use `{{dado}}` no HTML (o Handlebars escapa o conteúdo) e `{{{dado}}}` no texto, no assunto e na
 prévia, que são texto puro: o layout já escapa o assunto e a prévia ao montar o HTML. Os `.hbs` vão
