@@ -1,7 +1,9 @@
 const AUTH_PATH = '/api/v1/auth/';
+const LOGGED_IN_AUTH_PATHS = ['/api/v1/auth/password'];
 const RENEW_BEFORE_MS = 30 * 1000;
 
-const isAuthRequest = pm.request.url.getPath().startsWith(AUTH_PATH);
+const path = pm.request.url.getPath();
+const isAuthRequest = path.startsWith(AUTH_PATH) && !LOGGED_IN_AUTH_PATHS.includes(path);
 const hasEnvironment = Boolean(pm.environment.name);
 const savedToken = hasEnvironment ? pm.environment.get('accessToken') : undefined;
 const expiresAt = Number((hasEnvironment && pm.environment.get('accessTokenExpiresAt')) || 0);
