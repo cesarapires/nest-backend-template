@@ -10,6 +10,7 @@ import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { JwtStrategy } from './jwt.strategy.js';
+import { PasswordController } from './password.controller.js';
 import { PasswordHasher } from './password-hasher.js';
 import { Session } from './entities/session.entity.js';
 import { SessionsService } from './sessions.service.js';
@@ -22,7 +23,7 @@ import { TokenService } from './token.service.js';
     DatabaseModule.forFeature([Session]),
     JwtModule.register({ secret: AuthConfig.JWT_SECRET, signOptions: { algorithm: 'HS256', expiresIn: AuthConfig.ACCESS_TOKEN_TTL_SECONDS } }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, PasswordController],
   providers: [
     AuthService,
     PasswordHasher,
